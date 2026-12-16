@@ -1,0 +1,71 @@
+name: Android
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      # Core logic tests, when they exist. node:test only: nothing to install.
+      - name: Node tests
+        run: |
+          if [ -d tests ]; then
+            node --test tests/*.test.js
+          else
+            echo "No tests/ directory yet - skipping."
+          fi
+
+      # The app is offline by construction. Fail loudly if that ever changes.
+      - name: Refuse an INTERNET permission
+        run: |
+          if grep -E "<uses-permission[^>]*android\.permission\.INTERNET" app/src/main/AndroidManifest.xml; then
+            echo "::error::INTERNET permission found - this app must stay offline."
+            exit 1
+          fi
+          echo "No INTERNET permission."
+
+      - name: Install Android SDK packages
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Build debug APK
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Inspect the APK
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          ls -lh "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+          if "$ANDROID_HOME/build-tools/35.0.0/aapt2" dump permissions "$APK" | grep -q INTERNET; then
+            echo "::error::Built APK requests INTERNET."
+            exit 1
+          fi
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: grocery-ledger-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
