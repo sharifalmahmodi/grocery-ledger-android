@@ -1,0 +1,6 @@
+// Top-level build file. The app itself has no third-party dependencies:
+// no AndroidX, no networking library, no analytics. The Android Gradle
+// Plugin is the only plugin, resolved from Google's Maven repository.
+plugins {
+    id 'com.android.application' version '8.7.3' apply false
+}
