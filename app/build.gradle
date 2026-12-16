@@ -1,0 +1,43 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'io.github.sharifalmahmodi.groceryledger'
+    compileSdk 35
+    buildToolsVersion '35.0.0'
+
+    defaultConfig {
+        applicationId 'io.github.sharifalmahmodi.groceryledger'
+        // minSdk 24 (Android 7.0): old shop phones in Yemen are the target.
+        // Everything used here exists on 24: WebView.evaluateJavascript (19),
+        // Storage Access Framework CreateDocument/OpenDocument (19),
+        // shouldInterceptRequest(WebResourceRequest) (21). java.nio.file is
+        // API 26+, so the Java code deliberately avoids it. Adaptive icons
+        // (API 26+) have plain PNG fallbacks for 24/25.
+        minSdk 24
+        targetSdk 35
+        versionCode 2
+        versionName '0.2.0'
+    }
+
+    buildTypes {
+        release {
+            // No dependencies and a single Activity: R8 would save almost
+            // nothing and risks stripping @JavascriptInterface bridge
+            // methods that are only called from JavaScript. Keep it off
+            // until there is a measured reason and keep-rules are tested.
+            minifyEnabled false
+            shrinkResources false
+        }
+    }
+
+    compileOptions {
+        // The build runs on JDK 17; the code itself stays Java 8 so nothing
+        // depends on desugaring newer language/library features on old phones.
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+// Intentionally no dependencies block: platform APIs only.
