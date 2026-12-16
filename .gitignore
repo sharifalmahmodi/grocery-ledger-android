@@ -1,0 +1,36 @@
+# Build output
+.gradle/
+build/
+app/build/
+out/
+
+# Local machine paths (SDK location differs per machine)
+local.properties
+
+# Signing material and secrets: never commit these
+*.keystore
+*.jks
+keystore.properties
+*.p12
+.env
+.env.*
+
+# Built packages (CI uploads the debug APK as an artifact instead)
+*.apk
+*.aab
+*.apks
+
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
+.vscode/
+
+# Node (tests use the built-in node:test runner; nothing to install)
+node_modules/
+
+# Real ledger data must never enter the repository
+*.ledger.json
+state.json
+state.json.bak
+backups/
