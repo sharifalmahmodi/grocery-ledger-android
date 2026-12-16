@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ledger_green">#0B5D3B</color>
+    <color name="ledger_green_dark">#08452C</color>
+    <color name="ledger_cream">#F7F3EA</color>
+    <color name="ic_launcher_background">#0B5D3B</color>
+</resources>

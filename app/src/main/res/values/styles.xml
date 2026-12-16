@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Platform theme only (no AndroidX / AppCompat). -->
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@color/ledger_green_dark</item>
+        <item name="android:navigationBarColor">@color/ledger_green_dark</item>
+        <item name="android:windowBackground">@color/ledger_cream</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
+</resources>
